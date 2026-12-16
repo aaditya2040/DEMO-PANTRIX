@@ -44,6 +44,11 @@ interface PantrixContextValue {
   markNotificationRead: (id: string) => void;
   markAllNotificationsRead: () => void;
 
+  // Theme
+  theme: 'light' | 'dark';
+  isDark: boolean;
+  toggleTheme: () => void;
+
   // Role & Settings
   switchRole: (role: Role) => void;
   resetDemoData: () => void;
@@ -161,6 +166,44 @@ export const PantrixProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [activePage, setActivePageState] = useState<PageId>('dashboard');
   const [globalSearch, setGlobalSearch] = useState('');
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    try {
+      const stored = localStorage.getItem('color-scheme');
+      if (stored === 'dark' || stored === 'light') return stored;
+    } catch {
+      // ignore
+    }
+    return 'light';
+  });
+
+  const isDark = theme === 'dark';
+
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) {
+      meta.setAttribute('content', theme);
+    }
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    try {
+      localStorage.setItem('color-scheme', theme);
+    } catch {
+      // ignore
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === 'color-scheme' && (e.newValue === 'light' || e.newValue === 'dark')) {
+        setTheme(e.newValue);
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
 
   useEffect(() => {
     try {
@@ -765,6 +808,9 @@ export const PantrixProvider: React.FC<{ children: React.ReactNode }> = ({ child
         unreadCount,
         markNotificationRead,
         markAllNotificationsRead,
+        theme,
+        isDark,
+        toggleTheme,
         switchRole,
         resetDemoData,
         updateRestaurantDetails,

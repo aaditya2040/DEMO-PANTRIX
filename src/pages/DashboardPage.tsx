@@ -61,9 +61,18 @@ const WEEKLY_ACTIVITY = [
 ];
 
 export const DashboardPage: React.FC = () => {
-  const { state, setActivePage, updatePlanStatus, recordStockMovement } = usePantrix();
+  const { state, isDark, setActivePage, updatePlanStatus, recordStockMovement } = usePantrix();
   const { currentRole, ingredients, batches, transactions, dailyPlan, menuItems, restaurant } =
     state;
+  const chartGridColor = isDark ? '#363D46' : '#F3E7D7';
+  const chartTickColor = isDark ? '#A5ADB8' : '#7A726A';
+  const chartTooltipStyle = {
+    borderRadius: '16px',
+    backgroundColor: isDark ? '#272D35' : '#FFFFFF',
+    border: `1px solid ${isDark ? '#363D46' : '#F0E3D0'}`,
+    color: isDark ? '#F5F5F5' : '#292929',
+    boxShadow: '0 8px 24px rgba(0,0,0,0.18)',
+  };
   const today = getTodayISO();
 
   const metrics = useMemo(() => {
@@ -341,16 +350,10 @@ export const DashboardPage: React.FC = () => {
                     <stop offset="95%" stopColor="#38A169" stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#F3E7D7" />
-                <XAxis dataKey="day" tick={{ fontSize: 12, fill: '#7A726A' }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 12, fill: '#7A726A' }} axisLine={false} tickLine={false} />
-                <Tooltip
-                  contentStyle={{
-                    borderRadius: '16px',
-                    border: '1px solid #F0E3D0',
-                    boxShadow: '0 8px 24px rgba(0,0,0,0.08)',
-                  }}
-                />
+                <CartesianGrid strokeDasharray="3 3" stroke={chartGridColor} />
+                <XAxis dataKey="day" tick={{ fontSize: 12, fill: chartTickColor }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 12, fill: chartTickColor }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={chartTooltipStyle} />
                 <Area
                   type="monotone"
                   dataKey="usedKg"
@@ -385,16 +388,10 @@ export const DashboardPage: React.FC = () => {
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={WEEKLY_ACTIVITY} margin={{ top: 10, right: 10, left: -15, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#F3E7D7" vertical={false} />
-                <XAxis dataKey="day" tick={{ fontSize: 12, fill: '#7A726A' }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 12, fill: '#7A726A' }} axisLine={false} tickLine={false} />
-                <Tooltip
-                  contentStyle={{
-                    borderRadius: '16px',
-                    border: '1px solid #F0E3D0',
-                    boxShadow: '0 8px 24px rgba(0,0,0,0.08)',
-                  }}
-                />
+                <CartesianGrid strokeDasharray="3 3" stroke={chartGridColor} vertical={false} />
+                <XAxis dataKey="day" tick={{ fontSize: 12, fill: chartTickColor }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 12, fill: chartTickColor }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={chartTooltipStyle} />
                 <Bar dataKey="dishes" name="Servings Prepped" fill="#FF8A3D" radius={[8, 8, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>

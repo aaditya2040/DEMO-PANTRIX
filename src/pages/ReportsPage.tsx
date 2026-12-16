@@ -30,8 +30,18 @@ const MONTHLY_USAGE = [
 ];
 
 export const ReportsPage: React.FC = () => {
-  const { state } = usePantrix();
+  const { state, isDark } = usePantrix();
   const { ingredients, batches, purchaseOrders, wastageRecords, transactions, restaurant } = state;
+  const chartGridColor = isDark ? '#363D46' : '#F3E7D7';
+  const chartTickColor = isDark ? '#A5ADB8' : '#7A726A';
+  const chartLabelColor = isDark ? '#F5F5F5' : '#292929';
+  const chartTooltipStyle = {
+    borderRadius: '16px',
+    backgroundColor: isDark ? '#272D35' : '#FFFFFF',
+    border: `1px solid ${isDark ? '#363D46' : '#F0E3D0'}`,
+    color: isDark ? '#F5F5F5' : '#292929',
+    boxShadow: '0 8px 24px rgba(0,0,0,0.18)',
+  };
 
   const [range, setRange] = useState<'7d' | '30d' | '90d'>('30d');
 
@@ -177,10 +187,10 @@ export const ReportsPage: React.FC = () => {
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={MONTHLY_USAGE}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#F3E7D7" />
-                <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#7A726A' }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 12, fill: '#7A726A' }} axisLine={false} tickLine={false} />
-                <Tooltip />
+                <CartesianGrid strokeDasharray="3 3" stroke={chartGridColor} />
+                <XAxis dataKey="month" tick={{ fontSize: 12, fill: chartTickColor }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 12, fill: chartTickColor }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={chartTooltipStyle} />
                 <Line type="monotone" dataKey="usage" name="Usage ($)" stroke="#FF8A3D" strokeWidth={3} dot={{ r: 4 }} />
                 <Line type="monotone" dataKey="purchases" name="Purchases ($)" stroke="#38A169" strokeWidth={3} dot={{ r: 4 }} />
               </LineChart>
@@ -211,6 +221,8 @@ export const ReportsPage: React.FC = () => {
                   ))}
                 </Pie>
                 <Tooltip
+                  contentStyle={chartTooltipStyle}
+                  itemStyle={{ color: chartLabelColor }}
                   formatter={(val) =>
                     formatCurrency(Number(val), restaurant.currencySymbol)
                   }
@@ -229,10 +241,10 @@ export const ReportsPage: React.FC = () => {
         <div className="h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={topUsedIngredients} layout="vertical" margin={{ left: 20 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#F3E7D7" horizontal={false} />
-              <XAxis type="number" tick={{ fontSize: 12, fill: '#7A726A' }} axisLine={false} tickLine={false} />
-              <YAxis dataKey="name" type="category" width={120} tick={{ fontSize: 12, fill: '#292929' }} axisLine={false} tickLine={false} />
-              <Tooltip />
+              <CartesianGrid strokeDasharray="3 3" stroke={chartGridColor} horizontal={false} />
+              <XAxis type="number" tick={{ fontSize: 12, fill: chartTickColor }} axisLine={false} tickLine={false} />
+              <YAxis dataKey="name" type="category" width={120} tick={{ fontSize: 12, fill: chartLabelColor }} axisLine={false} tickLine={false} />
+              <Tooltip contentStyle={chartTooltipStyle} />
               <Bar dataKey="uses" name="Kitchen Pulls" fill="#FF8A3D" radius={[0, 8, 8, 0]} />
             </BarChart>
           </ResponsiveContainer>

@@ -5,11 +5,13 @@ import {
   CheckCheck,
   ChefHat,
   Menu,
+  Moon,
   PackageCheck,
   Search,
   ShieldCheck,
   Sparkles,
   Store,
+  Sun,
   UserCog,
 } from 'lucide-react';
 import { usePantrix } from '../../context/PantrixContext';
@@ -36,6 +38,8 @@ export const Topbar: React.FC<TopbarProps> = ({ onOpenMobileMenu }) => {
     unreadCount,
     markNotificationRead,
     markAllNotificationsRead,
+    isDark,
+    toggleTheme,
   } = usePantrix();
 
   const [notifOpen, setNotifOpen] = useState(false);
@@ -216,6 +220,21 @@ export const Topbar: React.FC<TopbarProps> = ({ onOpenMobileMenu }) => {
             <option value="MANAGER">Manager</option>
             <option value="KITCHEN_STAFF">Kitchen Staff</option>
           </select>
+
+          {/* Theme Toggle */}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#EFE2D1] bg-[#FFFDF9] text-[#292929] transition hover:border-[#FF8A3D] hover:bg-[#FFF2E2] dark:border-[#363D46] dark:bg-[#272D35] dark:text-[#FFE7A3] dark:hover:border-[#FF8A3D] dark:hover:bg-[#2F3640]"
+          >
+            {isDark ? (
+              <Sun className="h-5 w-5 text-[#FFE7A3] transition-transform duration-200" />
+            ) : (
+              <Moon className="h-5 w-5 text-[#292929] transition-transform duration-200" />
+            )}
+          </button>
 
           {/* Notification Center */}
           <div ref={notifRef} className="relative">
